@@ -1,25 +1,28 @@
 # AVENOR — Digital Studio
 
-A bilingual Persian/English digital-studio landing page.
+AVENOR is an independent digital design and technology studio concept.
 
-## Files
-- `index.html` — responsive homepage, bilingual interface, motion effects.
-- `404.html` — branded not-found page for GitHub Pages.
-- `robots.txt` — crawler guidance.
-- `sitemap.xml` — sitemap for the GitHub Pages address.
-- `manifest.webmanifest` — installable web-app metadata.
-- `favicon.svg` — vector brand mark.
+## Website
+After GitHub Pages is enabled:
+https://alisanjooui9-lang.github.io/AVENOR/
 
-## Publish with GitHub Pages
-1. Open **Settings → Pages** in this repository.
-2. Under **Build and deployment**, select **Deploy from a branch**.
-3. Choose branch **main** and folder **/(root)**, then Save.
-4. Wait for the Pages deployment to finish.
+## Pages
+- `index.html` — bilingual landing page
+- `services.html` — service catalogue
+- `portfolio.html` — capability areas (not fabricated client case studies)
+- `about.html` — studio principles
+- `order.html` — client project brief builder
+- `assets/css/site.css` — shared styles for inner pages
+- `assets/js/order.js` — local project brief interaction
 
-Public URL: https://alisanjooui9-lang.github.io/AVENOR/
+## Project request form
+The form currently runs in the visitor's browser. It does not send, store, or transmit personal information. It generates a text brief that the visitor can copy and share through a separately agreed contact channel. A real submission system requires a secure backend and a verified contact destination.
 
-## Technology approach
-The public site is currently a lightweight HTML/CSS/JavaScript project. Future services should use languages and frameworks according to their actual requirements; adding languages without a concrete need increases maintenance and hosting complexity.
+## Deployment
+In GitHub, open **Settings → Pages**, choose **Deploy from a branch**, select **main** and **/(root)**, then save.
 
-## Status
-The portfolio categories are illustrative service areas, not claims of completed client projects. Contact/order processing and backend services are not connected yet.
+## Technology
+Static HTML, CSS and JavaScript. Technology choices for future projects should be based on security, maintainability, accessibility, performance and actual requirements.
+
+## Transparency
+Capability categories are not presented as completed customer projects. No customer testimonials, performance metrics, pricing claims or client partnerships are invented.
