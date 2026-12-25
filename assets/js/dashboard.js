@@ -41,6 +41,6 @@ $('submitPayment')?.addEventListener('click',async()=>{if(!selectedPaymentPlan)r
 $('savePaymentSettings')?.addEventListener('click',async()=>{const card=digits($('adminCardNumber').value).replace(/\s/g,''),holder=$('adminCardHolder').value.trim();const {error}=await client.rpc('avenor_admin_set_payment_settings',{p_card_number:card,p_card_holder:holder});$('adminSettingsStatus').textContent=error?error.message:'اطلاعات کارت مقصد با دسترسی خصوصی ذخیره شد.';$('adminCardNumber').value=''});
 document.querySelectorAll('[data-plan]').forEach(b=>b.onclick=async()=>{const p=b.dataset.plan;if(p==='free'){msg('planStatus','در حال فعال‌سازی پلن رایگان…');const {error}=await client.rpc('avenor_activate_free_plan');msg('planStatus',error?error.message:'پلن Free فعال شد.');if(!error){await loadSubscription();await loadSites()}return}await openPayment(p)});
 const originalLoadSubscription=loadSubscription;
-loadSubscription=async()=>{await originalLoadSubscription();await loadMyPaymentRequests();await loadAdminPayments()};
+loadSubscription=async()=>{await originalLoadSubscription();await loadMyPaymentRequests()};
 connect();
 })();
