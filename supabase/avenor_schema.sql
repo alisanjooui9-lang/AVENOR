@@ -219,3 +219,7 @@ end;
 $$;
 revoke all on function public.avenor_create_order(text,text,text,text,text,jsonb) from public,anon,authenticated;
 grant execute on function public.avenor_create_order(text,text,text,text,text,jsonb) to anon,authenticated;
+
+
+-- Editable storefront content
+alter table public.sites add column if not exists site_content jsonb not null default '{}'::jsonb;
