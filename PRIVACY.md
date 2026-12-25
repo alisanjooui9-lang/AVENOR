@@ -1,7 +1,17 @@
-# Privacy notice — draft
+# Privacy notice — AVENOR
 
-AVENOR's current public landing page is a static website. It does not currently provide accounts, analytics, a contact form, payment processing or a customer database.
+Last updated: 2026-12-25
 
-If these features are introduced, this notice must be updated before collecting personal information. The updated notice should identify the data collected, purpose, retention period, processors, contact method and applicable privacy rights.
+## Current website behavior
+AVENOR is currently a static GitHub Pages website. It does not provide user accounts, analytics, payment processing, a customer database, or a server-side project submission endpoint.
 
-Do not submit passwords, payment details or sensitive personal information through the current website.
+The project request form runs in the visitor's browser. The visitor's entries are used to assemble a text brief locally. The form does not submit that brief to AVENOR or store it on an AVENOR server. If the visitor chooses to copy the brief, the browser clipboard feature may be used.
+
+## Information visitors should not submit
+Do not enter passwords, payment-card details, government identity numbers, or sensitive personal information in the project brief.
+
+## Third-party services
+The website may load fonts from Google Fonts. GitHub Pages hosts the website and may process ordinary technical request data under GitHub's own policies.
+
+## Future changes
+If accounts, analytics, payments, or server-side forms are added, this notice must be updated before those features collect personal information. The update should explain the data collected, purpose, retention, processors, contact method, and applicable privacy rights.
