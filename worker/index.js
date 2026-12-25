@@ -3,7 +3,7 @@ const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>Number(n||0).toLocaleString('fa-IR');
 function config(env){if(!env.SUPABASE_URL||!env.SUPABASE_PUBLISHABLE_KEY)throw new Error('تنظیمات اتصال Supabase در Worker کامل نیست.');return {url:env.SUPABASE_URL.replace(/\/$/,''),key:env.SUPABASE_PUBLISHABLE_KEY};}
-async function rest(env,table,query){const c=config(env);const res=await fetch(c.url+'/rest/v1/'+table+'?'+query,{headers:{apikey:c.key,Authorization:'Bearer '+c.key,Accept:'application/json'}});if(!res.ok)throw new Error('Database request failed: '+res.status);return res.json();}
+async function rest(env,table,query){const c=config(env);const res=await fetch(c.url+'/rest/v1/'+table+'?'+query,{headers:{apikey:c.key,Accept:'application/json'}});if(!res.ok)throw new Error('Database request failed: '+res.status);return res.json();}
 function page(site,cats,products){
  const filters=['همه',...cats.map(c=>c.name)];
  const cards=products.map(p=>{const price=Math.round(Number(p.price)*(1-Number(p.discount_percent||0)/100));return '<article class="item" data-cat="'+esc(p.category_id||'')+'">'+(p.image_url?'<img src="'+esc(p.image_url)+'" alt="'+esc(p.name)+'" loading="lazy">':'')+'<h2>'+esc(p.name)+'</h2><p>'+esc(p.description)+'</p><strong>'+money(price)+' تومان</strong>'+(p.discount_percent?'<del>'+money(p.price)+' تومان</del> <small>'+p.discount_percent+'٪ تخفیف</small>':'')+'<p class="stock">موجودی: '+money(p.stock)+'</p><button class="add" data-id="'+esc(p.id)+'" '+(Number(p.stock)<1?'disabled':'')+'>افزودن به سبد</button></article>'}).join('');
@@ -39,7 +39,7 @@ export default {async fetch(request,env){
  if(url.pathname==='/api/orders'&&request.method==='POST'){
   try{const body=await request.json();if(JSON.stringify(body).length>25000)return json({success:false,error:'درخواست بیش از حد بزرگ است.'},413);
    const c=config(env);const payload={p_slug:body.slug,p_customer_name:body.customer_name,p_customer_email:body.customer_email||'',p_customer_phone:body.customer_phone||'',p_note:body.note||'',p_items:body.items||[]};
-   const res=await fetch(c.url+'/rest/v1/rpc/avenor_create_order',{method:'POST',headers:{apikey:c.key,Authorization:'Bearer '+c.key,'content-type':'application/json',Accept:'application/json'},body:JSON.stringify(payload)});
+   const res=await fetch(c.url+'/rest/v1/rpc/avenor_create_order',{method:'POST',headers:{apikey:c.key,'content-type':'application/json',Accept:'application/json'},body:JSON.stringify(payload)});
    const data=await res.json().catch(()=>({}));if(!res.ok)return json({success:false,error:data.message||data.details||'ثبت سفارش ناموفق بود.'},400);
    return json(data);
   }catch(e){return json({success:false,error:e.message||'درخواست نامعتبر است.'},400)}
