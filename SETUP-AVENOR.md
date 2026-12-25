@@ -31,3 +31,13 @@ AVENOR is being developed as a multi-tenant website builder plus a digital-servi
 - The Worker serves published storefronts and handles public order submissions. Dashboard CRUD uses Supabase Auth + RLS directly.
 - Configure Supabase Auth email redirect URLs for your GitHub Pages URL and your Worker/custom domain if needed.
 - The Supabase project and Cloudflare Worker are not automatically provisioned by committing these files. Deployment requires selecting your Supabase organization/project and configuring the Worker variables.
+
+
+## AVENOR 3.0 subscription system
+
+- One subscription is attached to each account, shared by every website owned by that account.
+- New accounts receive a seven-day trial from the database trigger. The trial clock is server-side.
+- After expiry, public storefronts return a locked page and new site creation/publication and checkout are blocked. Existing site and product data are retained.
+- Free can be activated after the trial. Pro, Business, and Enterprise currently create plan activation requests only; no payment provider or live charging is connected.
+- The dashboard includes profile editing and account plan status. The Worker validates access using `avenor_site_access`.
+- Before accepting real payments, configure a payment provider with an adult account holder/guardian and implement signed webhook verification; never trust a browser success redirect.
