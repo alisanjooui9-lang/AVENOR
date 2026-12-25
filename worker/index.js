@@ -2,7 +2,7 @@ const cors={ "access-control-allow-origin":"*", "access-control-allow-methods":"
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{...cors,"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>Number(n||0).toLocaleString('fa-IR');
-function config(env){if(!env.SUPABASE_URL||!env.SUPABASE_PUBLISHABLE_KEY)throw new Error('تنظیمات اتصال Supabase در Worker کامل نیست.');return {url:env.SUPABASE_URL.replace(/\/$/,''),key:env.SUPABASE_PUBLISHABLE_KEY};}
+function config(env){const url=(env.SUPABASE_URL||'https://auzwfqpsgmlawwjelgkp.supabase.co').replace(/\/$/,'');const key=env.SUPABASE_PUBLISHABLE_KEY||'sb_publishable_eXraWnbreDG5WyIQ9vwiLA_HOl5ljdN';return {url,key};}
 async function rest(env,table,query){const c=config(env);const res=await fetch(c.url+'/rest/v1/'+table+'?'+query,{headers:{apikey:c.key,Accept:'application/json'}});if(!res.ok)throw new Error('Database request failed: '+res.status);return res.json();}
 function page(site,cats,products){
  const filters=['همه',...cats.map(c=>c.name)];
