@@ -353,3 +353,40 @@ begin
  return new;
 end;
 $$;
+
+
+-- AVENOR 3.0 product and category mutation guards.
+create or replace function public.avenor_guard_product_mutation()
+returns trigger language plpgsql set search_path=''
+as $$
+declare v_site_id uuid; v_owner uuid; v_sub public.account_subscriptions%rowtype; v_limit integer;
+begin
+ v_site_id:=case when tg_op='DELETE' then old.site_id else new.site_id end;
+ select owner_id into v_owner from public.sites where id=v_site_id;
+ if v_owner is null then raise exception 'سایت پیدا نشد.'; end if;
+ select * into v_sub from public.account_subscriptions where user_id=v_owner;
+ if not found or (v_sub.status='trial' and v_sub.trial_ends_at<=now()) or
+ (v_sub.status='active' and v_sub.current_period_end is not null and v_sub.current_period_end<=now()) or v_sub.status not in ('trial','active') then
+ raise exception 'اشتراک فعال نیست؛ برای ویرایش محصولات ابتدا پلن را فعال کن.'; end if;
+ if v_sub.plan_key='trial' then v_limit:=100; else select product_limit into v_limit from public.plan_catalog where plan_key=v_sub.plan_key; end if;
+ if tg_op='INSERT' and (select count(*) from public.products where site_id=v_site_id)>=coalesce(v_limit,25) then raise exception 'محدودیت تعداد محصول پلن فعلی تکمیل شده است.'; end if;
+ if tg_op='DELETE' then return old; else return new; end if;
+end; $$;
+drop trigger if exists avenor_product_subscription_guard on public.products;
+create trigger avenor_product_subscription_guard before insert or update on public.products for each row execute procedure public.avenor_guard_product_mutation();
+
+create or replace function public.avenor_guard_category_mutation()
+returns trigger language plpgsql set search_path=''
+as $$
+declare v_site_id uuid; v_owner uuid; v_sub public.account_subscriptions%rowtype;
+begin
+ v_site_id:=case when tg_op='DELETE' then old.site_id else new.site_id end;
+ select owner_id into v_owner from public.sites where id=v_site_id;
+ select * into v_sub from public.account_subscriptions where user_id=v_owner;
+ if not found or (v_sub.status='trial' and v_sub.trial_ends_at<=now()) or
+ (v_sub.status='active' and v_sub.current_period_end is not null and v_sub.current_period_end<=now()) or v_sub.status not in ('trial','active') then
+ raise exception 'اشتراک فعال نیست؛ برای مدیریت دسته‌بندی‌ها ابتدا پلن را فعال کن.'; end if;
+ if tg_op='DELETE' then return old; else return new; end if;
+end; $$;
+drop trigger if exists avenor_category_subscription_guard on public.categories;
+create trigger avenor_category_subscription_guard before insert or update on public.categories for each row execute procedure public.avenor_guard_category_mutation();
