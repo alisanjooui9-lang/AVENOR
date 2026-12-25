@@ -335,3 +335,21 @@ begin
 end; $$;
 drop trigger if exists avenor_site_subscription_guard on public.sites;
 create trigger avenor_site_subscription_guard before insert or update of status on public.sites for each row execute procedure public.avenor_guard_site_mutation();
+
+
+-- Final AVENOR 3.0 site guard: also blocks expired paid periods.
+create or replace function public.avenor_guard_site_mutation()
+returns trigger language plpgsql set search_path=''
+as $$
+declare v_sub public.account_subscriptions%rowtype; v_limit integer;
+begin
+ select * into v_sub from public.account_subscriptions where user_id=coalesce(new.owner_id,old.owner_id);
+ if not found then raise exception 'اشتراک حساب پیدا نشد.'; end if;
+ if v_sub.status='trial' and v_sub.trial_ends_at<=now() then raise exception 'دوره آزمایشی ۷ روزه تمام شده است. ابتدا یک پلن انتخاب کن.'; end if;
+ if v_sub.status='active' and v_sub.current_period_end is not null and v_sub.current_period_end<=now() then raise exception 'اشتراک حساب منقضی شده است؛ ابتدا پلن را تمدید کن.'; end if;
+ if v_sub.status not in ('trial','active') then raise exception 'اشتراک فعال نیست.'; end if;
+ if v_sub.plan_key='trial' then v_limit:=3; else select site_limit into v_limit from public.plan_catalog where plan_key=v_sub.plan_key; end if;
+ if tg_op='INSERT' and (select count(*) from public.sites where owner_id=new.owner_id)>=coalesce(v_limit,1) then raise exception 'محدودیت تعداد سایت در پلن فعلی تکمیل شده است.'; end if;
+ return new;
+end;
+$$;
