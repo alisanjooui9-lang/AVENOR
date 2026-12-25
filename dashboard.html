@@ -13,11 +13,20 @@
 <section class="pane" id="orders"><div class="dashcard"><h2>سفارش‌ها</h2><p class="muted">سفارش‌های ثبت‌شده از فروشگاه عمومی اینجا نمایش داده می‌شوند. می‌توانی جزئیات اقلام را ببینی و وضعیت سفارش را تغییر بدهی. پرداخت در این نسخه هنگام تحویل یا با هماهنگی فروشگاه است.</p><div id="orderList">—</div></div></section>
 <section class="pane" id="profile"><div class="dashcard"><h2>پروفایل کاربری</h2><p class="muted">اطلاعات حساب AVENOR</p><div class="form"><div class="wide"><label>ایمیل حساب</label><input id="profileEmail" type="email" disabled></div><div><label>نام نمایشی</label><input id="profileName" maxlength="80"></div><div><label>شماره تماس (اختیاری)</label><input id="profilePhone" maxlength="40"></div><div class="wide"><label>نشانی تصویر پروفایل (اختیاری)</label><input id="profileAvatar" type="url" maxlength="500" placeholder="https://..."></div></div><div class="actions"><button class="btn" id="saveProfile">ذخیره پروفایل</button></div><p class="status" id="profileStatus"></p></div></section>
 <section class="pane" id="subscription"><div class="dashcard"><h2>اشتراک حساب</h2><div id="subscriptionSummary">در حال بارگذاری…</div><p class="muted">مهلت آزمایشی برای کل حساب است و همه سایت‌های این حساب از یک اشتراک استفاده می‌کنند.</p></div><div class="dashcard"><h2>انتخاب پلن</h2><div class="plans">
-<div class="plan"><h3>Free</h3><b>رایگان</b><p>۱ سایت · ۲۵ محصول · </p><button class="btn" data-plan="free">فعال‌سازی پلن رایگان</button></div>
-<div class="plan"><h3>Pro</h3><b>اشتراک حرفه‌ای</b><p>۳ سایت · ۵۰۰ محصول · </p><button class="btn alt" data-plan="pro">درخواست فعال‌سازی</button></div>
-<div class="plan"><h3>Business</h3><b>اشتراک تجاری</b><p>۱۰ سایت · ۵۰۰۰ محصول · </p><button class="btn alt" data-plan="business">درخواست فعال‌سازی</button></div>
-<div class="plan"><h3>Enterprise</h3><b>سازمانی</b><p>۱۰۰ سایت · محدودیت سفارشی</p><button class="btn alt" data-plan="enterprise">درخواست بررسی سازمانی</button></div>
-</div><p class="muted">درخواست پلن‌های پولی فعلاً فقط ثبت درخواست است؛ پرداخت آنلاین هنوز فعال نشده است.</p><p class="status" id="planStatus"></p></div></section>
+<div class="plan"><h3>Free</h3><b>رایگان</b><p>۱ سایت · ۲۵ محصول · فروشگاه، سبد خرید، سفارش‌ها و ویرایش پایه</p><button class="btn" data-plan="free">فعال‌سازی پلن رایگان</button></div>
+<div class="plan"><h3>Pro</h3><b>۱٬۰۰۰٬۰۰۰ تومان / ماه</b><p>۳ سایت · ۵۰۰ محصول · همه قالب‌ها، تنظیمات پیشرفته، FAQ، وبلاگ و بخش اختصاصی</p><button class="btn alt" data-plan="pro">درخواست فعال‌سازی</button></div>
+<div class="plan"><h3>Business</h3><b>۶٬۰۰۰٬۰۰۰ تومان / ماه</b><p>۱۰ سایت · ۵٬۰۰۰ محصول · تمام امکانات Pro و مدیریت چند فروشگاه با ظرفیت بالاتر</p><button class="btn alt" data-plan="business">درخواست فعال‌سازی</button></div>
+<div class="plan"><h3>Enterprise</h3><b>۱۱٬۰۰۰٬۰۰۰ تومان / ماه</b><p>۱۰۰ سایت · ۵۰٬۰۰۰ محصول · تمام امکانات Business و ظرفیت سازمانی گسترده</p><button class="btn alt" data-plan="enterprise">درخواست بررسی سازمانی</button></div>
+</div><p class="muted">پرداخت از طریق کارت‌به‌کارت و بررسی دستی انجام می‌شود. اشتراک پس از تأیید مدیر برای یک ماه فعال خواهد شد.</p>
+<div id="paymentArea" class="dashcard hidden"><h3>پرداخت و اعلام واریز</h3><div id="paymentInstructions"></div>
+<div class="form"><div><label>نام پرداخت‌کننده</label><input id="payerName" maxlength="100"></div><div><label>چهار رقم آخر کارت مبدأ</label><input id="payerLast4" inputmode="numeric" maxlength="4" placeholder="مثلاً ۱۲۳۴"></div><div><label>کد پیگیری / مرجع تراکنش</label><input id="payerReference" maxlength="100"></div><div><label>زمان واریز</label><input id="payerPaidAt" type="datetime-local"></div></div>
+<div class="actions"><button class="btn" id="submitPayment">ثبت اعلام واریز</button></div><p class="status" id="paymentStatus"></p></div>
+<div class="dashcard"><h3>درخواست‌های پرداخت من</h3><div id="myPaymentRequests" class="muted">در حال بارگذاری…</div></div>
+<div id="adminPayments" class="dashcard hidden"><h3>مدیریت پرداخت‌های AVENOR</h3><p class="muted">اطلاعات کارت مقصد فقط از این بخش خصوصی تنظیم می‌شود.</p>
+<div class="form"><div><label>شماره کارت مقصد ۱۶ رقمی</label><input id="adminCardNumber" inputmode="numeric" maxlength="16" autocomplete="off"></div><div><label>نام صاحب کارت</label><input id="adminCardHolder" maxlength="100"></div></div>
+<div class="actions"><button class="btn" id="savePaymentSettings">ذخیره اطلاعات کارت مقصد</button></div><p class="status" id="adminSettingsStatus"></p>
+<h3>درخواست‌های کاربران</h3><div id="adminPaymentList" class="muted">در حال بارگذاری…</div></div>
+<p class="status" id="planStatus"></p></div></section>
 
 </div></div></section></main><footer class="wrap footer"><span>© 2026 AVENOR</span><span>YOUR BUSINESS. YOUR PLATFORM.</span></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0"></script><script src="./assets/js/dashboard.js"></script></body></html>
