@@ -11,7 +11,7 @@ function page(site,cats,products){
  const content=site.site_content||{};const color=v=>/^#[0-9a-fA-F]{6}$/.test(String(v||''))?v:null;const accent=color(content.accent)||'#b89a65';const background=color(content.background)||'#f4f1e9';const heroTitle=content.hero_title||site.name;const heroText=content.hero_text||site.tagline;const footer=content.footer||'ساخته‌شده با AVENOR';const about=content.about||'';
  const m=content.modules||{};
  const section=(title,body)=>'<section class="wrap"><h2>'+esc(title)+'</h2>'+body+'</section>';
- const faqItems=String(m.faqText||'').split('\\n').map(line=>line.split('|')).filter(x=>x.length>1&&x[0].trim()).map(x=>'<details style="padding:12px;border-bottom:1px solid #9995"><summary>'+esc(x[0].trim())+'</summary><p>'+esc(x.slice(1).join('|').trim())+'</p></details>').join('');
+ const faqItems=String(m.faqText||'').split('\n').map(line=>line.split('|')).filter(x=>x.length>1&&x[0].trim()).map(x=>'<details style="padding:12px;border-bottom:1px solid #9995"><summary>'+esc(x[0].trim())+'</summary><p>'+esc(x.slice(1).join('|').trim())+'</p></details>').join('');
  const faqHtml=m.faqEnabled&&faqItems?section('سؤالات متداول',faqItems):'';
  const blogHtml=m.blogEnabled?section('وبلاگ و مطالب','<p>'+esc(m.blogIntro||'مطالب و آموزش‌های ما به‌زودی منتشر می‌شوند.')+'</p>'):'';
  const contactHtml=m.contactEnabled?section('ارتباط با ما','<p>'+esc(m.contactText||'برای ارتباط با ما از راه‌های زیر استفاده کنید.')+'</p>'+(m.contactEmail?'<p>ایمیل: <a href="mailto:'+esc(m.contactEmail)+'">'+esc(m.contactEmail)+'</a></p>':'')+(m.contactPhone?'<p>تلفن: <a href="tel:'+esc(m.contactPhone)+'">'+esc(m.contactPhone)+'</a></p>':'')):'';
