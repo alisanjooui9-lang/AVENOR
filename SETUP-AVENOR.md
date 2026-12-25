@@ -1,0 +1,31 @@
+# AVENOR — Website & Store Builder
+
+AVENOR is being developed as a multi-tenant website builder plus a digital-services studio.
+
+## Included in this implementation
+- Eight distinct visual template systems: NOIR, POP, BOTANICA, GRID, ATLAS, FUTURE, TABLE, FRAME.
+- Supabase Auth dashboard (email/password).
+- Multi-site accounts with unique slugs.
+- Online categories and products.
+- Product image uploads to a public Storage bucket with per-user upload-folder policies.
+- Draft/published status.
+- Cloudflare Worker storefront renderer at `/s/:slug`.
+- PostgreSQL RLS policies for owner isolation and published public content.
+
+## Setup required (one-time)
+1. Create/select a Supabase project in an organization you control.
+2. Open Supabase SQL Editor and run `supabase/avenor_schema.sql`.
+3. Open `dashboard.html`, enter the Supabase Project URL and the **publishable** key (not service_role/secret). These are saved in this browser.
+4. Deploy `worker/index.js` as a Cloudflare Worker.
+5. Set Worker variables:
+   - `SUPABASE_URL`: project URL
+   - `SUPABASE_PUBLISHABLE_KEY`: publishable key
+6. Attach a domain or use the Worker hostname. Public store URL format: `https://YOUR-WORKER-HOST/s/your-shop-slug`.
+
+## Important
+- Never put a Supabase service_role or secret key in this repository or browser.
+- Public checkout and online payments are not enabled in this phase. The database includes order tables, but public order creation and payment processing need a separate trusted server-side flow and payment-provider configuration.
+- GitHub Pages alone cannot provide authenticated server-side publishing. The Cloudflare Worker is the public renderer.
+- The Worker currently supports public published storefront reads only. Dashboard CRUD uses Supabase Auth + RLS directly.
+- Configure Supabase Auth email redirect URLs for your GitHub Pages URL and your Worker/custom domain if needed.
+- The Supabase project and Cloudflare Worker are not automatically provisioned by committing these files. Deployment requires selecting your Supabase organization/project and configuring the Worker variables.
