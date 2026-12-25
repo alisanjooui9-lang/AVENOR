@@ -35,7 +35,7 @@ document.getElementById('checkoutForm').onsubmit=async e=>{e.preventDefault();if
 export default {async fetch(request,env){
  const url=new URL(request.url);
  if(request.method==='OPTIONS')return new Response(null,{headers:cors});
- if(url.pathname==='/health')return json({name:'AVENOR Publisher',status:'online',version:'2.0.0',features:['storefront','cart','checkout','stock-validation','order-management']});
+ if(url.pathname==='/health')return json({name:'AVENOR Publisher',status:'online',version:'3.0.0',features:['account-subscriptions','seven-day-trial','plan-lock','storefront','cart','checkout','stock-validation','order-management']});
  if(url.pathname==='/api/orders'&&request.method==='POST'){
   try{const body=await request.json();if(JSON.stringify(body).length>25000)return json({success:false,error:'درخواست بیش از حد بزرگ است.'},413);
    const c=config(env);const payload={p_slug:body.slug,p_customer_name:body.customer_name,p_customer_email:body.customer_email||'',p_customer_phone:body.customer_phone||'',p_note:body.note||'',p_items:body.items||[]};
@@ -47,7 +47,7 @@ export default {async fetch(request,env){
  const match=url.pathname.match(/^\/s\/([a-z0-9][a-z0-9-]{2,39})\/?$/);
  if(!match)return new Response('AVENOR Publisher: /s/your-shop-slug',{status:404,headers:cors});
  try{const slug=match[1];const sites=await rest(env,'sites','select=id,name,slug,tagline,template,status,site_content&slug=eq.'+encodeURIComponent(slug)+'&status=eq.published&limit=1');if(!sites.length)return new Response('این وب‌سایت وجود ندارد یا هنوز منتشر نشده است.',{status:404,headers:{...cors,'content-type':'text/plain; charset=utf-8'}});
-  const site=sites[0];const [cats,products]=await Promise.all([rest(env,'categories','select=id,name,sort_order&site_id=eq.'+site.id+'&order=sort_order.asc'),rest(env,'products','select=id,name,description,image_url,price,discount_percent,stock,category_id&site_id=eq.'+site.id+'&is_active=eq.true&order=created_at.desc')]);
+  const site=sites[0];const c=config(env);const gate=await fetch(c.url+'/rest/v1/rpc/avenor_site_access',{method:'POST',headers:{apikey:c.key,'content-type':'application/json',Accept:'application/json'},body:JSON.stringify({p_slug:slug})});if(!gate.ok)throw new Error('Subscription validation failed: '+gate.status);const allowed=await gate.json();if(allowed!==true)return new Response('<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>سایت موقتاً قفل است</title><body style="margin:0;background:#0b1016;color:#edf3f7;font-family:Tahoma;text-align:center;padding:15vh 8%"><h1>این سایت موقتاً قفل است</h1><p>مهلت آزمایشی ۷ روزه حساب صاحب سایت به پایان رسیده است.</p><p>اطلاعات سایت حذف نشده است. صاحب حساب می‌تواند با فعال‌سازی یک پلن، دسترسی را بازگرداند.</p><a href="https://alisanjooui9-lang.github.io/AVENOR/" style="color:#c8f36a">AVENOR</a></body></html>',{status:402,headers:{...cors,'content-type':'text/html; charset=utf-8','cache-control':'no-store'}});const [cats,products]=await Promise.all([rest(env,'categories','select=id,name,sort_order&site_id=eq.'+site.id+'&order=sort_order.asc'),rest(env,'products','select=id,name,description,image_url,price,discount_percent,stock,category_id&site_id=eq.'+site.id+'&is_active=eq.true&order=created_at.desc')]);
   return new Response(page(site,cats,products),{headers:{...cors,'content-type':'text/html; charset=utf-8','cache-control':'public, max-age=60'}});
  }catch(error){return json({error:'Publisher unavailable',detail:error.message},502)}
 }};
