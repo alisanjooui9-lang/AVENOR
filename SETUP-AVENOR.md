@@ -41,3 +41,14 @@ AVENOR is being developed as a multi-tenant website builder plus a digital-servi
 - Free can be activated after the trial. Pro, Business, and Enterprise currently create plan activation requests only; no payment provider or live charging is connected.
 - The dashboard includes profile editing and account plan status. The Worker validates access using `avenor_site_access`.
 - Before accepting real payments, configure a payment provider with an adult account holder/guardian and implement signed webhook verification; never trust a browser success redirect.
+
+
+## AVENOR 3.1 — پلن‌ها و پرداخت کارت‌به‌کارت
+- قیمت ماهانه: Free رایگان، Pro یک میلیون تومان، Business شش میلیون تومان، Enterprise یازده میلیون تومان.
+- ظرفیت‌ها در دیتابیس: به‌ترتیب ۱/۲۵، ۳/۵۰۰، ۱۰/۵۰۰۰ و ۱۰۰/۵۰۰۰۰ سایت/محصول.
+- پرداخت دستی با RPCهای سمت دیتابیس انجام می‌شود؛ مبلغ از plan_catalog خوانده می‌شود و از مرورگر پذیرفته نمی‌شود.
+- مشتری فقط نام پرداخت‌کننده، چهار رقم آخر کارت مبدأ، کد پیگیری و زمان واریز را ثبت می‌کند. شماره کامل کارت مبدأ یا اطلاعات امنیتی کارت دریافت نمی‌شود.
+- مدیر پس از بررسی گردش حساب، درخواست را تأیید یا رد می‌کند. تأیید، اشتراک را برای یک ماه فعال می‌کند.
+- مدیر اولیه از حساب AVENOR موجود با ایمیل alisanjooui9@gmail.com تعیین شده است.
+- برای تنظیم کارت مقصد، مدیر وارد پنل حساب > اشتراک و پلن‌ها > مدیریت پرداخت‌های AVENOR می‌شود و شماره کارت و نام صاحب حساب را در فرم خصوصی ثبت می‌کند. اطلاعات کارت در فایل‌های عمومی GitHub قرار نمی‌گیرد.
+- برای تمدید ماه بعد، کاربر باید پرداخت تازه ثبت کند و مدیر پس از بررسی آن را تأیید کند.
