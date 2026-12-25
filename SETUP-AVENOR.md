@@ -18,11 +18,9 @@ AVENOR is being developed as a multi-tenant website builder plus a digital-servi
 ## Setup required (one-time)
 1. Create/select a Supabase project in an organization you control.
 2. Open Supabase SQL Editor and run `supabase/avenor_schema.sql`.
-3. Open `dashboard.html`, enter the Supabase Project URL and the **publishable** key (not service_role/secret). These are saved in this browser.
-4. Deploy `worker/index.js` as a Cloudflare Worker.
-5. Set Worker variables:
-   - `SUPABASE_URL`: project URL
-   - `SUPABASE_PUBLISHABLE_KEY`: publishable key
+3. Open `dashboard.html`. AVENOR's Supabase project URL and publishable key are preconfigured; no manual database key entry is needed.
+4. Deploy the complete `worker/index.js` file as a Cloudflare Worker. Name it `avenor-publisher` if that name is available.
+5. The Worker also has the same public Supabase configuration built in. Optional environment variables `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` can override the defaults; they are not required.
 6. Attach a domain or use the Worker hostname. Public store URL format: `https://YOUR-WORKER-HOST/s/your-shop-slug`.
 
 ## Important
