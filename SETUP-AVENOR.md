@@ -7,6 +7,7 @@ AVENOR is being developed as a multi-tenant website builder plus a digital-servi
 - Supabase Auth dashboard (email/password).
 - Multi-site accounts with unique slugs.
 - Online categories and products.
+- Visual editor for homepage headline, introduction, about section, footer, and brand colors.
 - Product image uploads to a public Storage bucket with per-user upload-folder policies.
 - Draft/published status.
 - Public cart and checkout with server-side price calculation, stock validation, and stock reservation.
