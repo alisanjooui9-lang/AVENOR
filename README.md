@@ -26,3 +26,12 @@ Static HTML, CSS and JavaScript. Technology choices for future projects should b
 
 ## Transparency
 Capability categories are not presented as completed customer projects. No customer testimonials, performance metrics, pricing claims or client partnerships are invented.
+
+## Template library and site builder (prototype)
+- `templates.html` — visual template catalogue (store, boutique, studio)
+- `builder.html` — local builder dashboard with site settings, categories, product creation/edit/delete, price, discount, stock and image upload
+- `store.html` — storefront preview
+- `assets/js/builder.js` and `assets/js/store.js` — browser-side prototype logic
+
+### Important deployment limitation
+The current builder stores data in browser localStorage. The generated store preview reads data from the same browser only. A copied URL is not yet a publicly hosted independent store for other visitors. A production multi-store platform requires authenticated users, a server-side database, object storage for product images, server-side public store lookup by slug, deployment/routing, access controls, backups, and security testing. Payments and order processing are not implemented.
