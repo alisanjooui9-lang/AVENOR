@@ -1,0 +1,16 @@
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const CFG={url:'https://auzwfqpsgmlawwjelgkp.supabase.co',key:'sb_publishable_eXraWnbreDG5WyIQ9vwiLA_HOl5ljdN',worker:'https://avenor-publisher.alisanjooui9.workers.dev'};
+const client=window.supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const siteId=new URLSearchParams(location.search).get('site');let user=null,site=null;
+const ids=['accountEnabled','profileEnabled','faqEnabled','blogEnabled','aboutEnabled','cartEnabled','onlinePayment','couponsEnabled','contactEnabled','newsletterEnabled','reviewsEnabled','bookingEnabled','loyaltyEnabled','downloadsEnabled','customEnabled','seoEnabled','analyticsEnabled','multiLangEnabled','socialEnabled','allowSignup','requireEmailConfirm','profilePhone','profileAddress','profileOrders','profileAvatar'];
+function status(t){$('saveStatus').textContent=t||''}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab],.module').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.tab).classList.add('active')});
+function setVal(id,v){const e=$(id);if(!e)return;if(e.type==='checkbox')e.checked=!!v;else e.value=v??''}
+function getVal(id){const e=$(id);return e.type==='checkbox'?e.checked:e.value}
+function load(m){ids.forEach(id=>setVal(id,m[id]));['loginTitle','loginMethod','faqText','blogIntro','aboutText','paymentNote','contactEmail','contactPhone','contactText','customTitle','customBody'].forEach(id=>setVal(id,m[id]))}
+function collect(){const m={};ids.forEach(id=>m[id]=getVal(id));['loginTitle','loginMethod','faqText','blogIntro','aboutText','paymentNote','contactEmail','contactPhone','contactText','customTitle','customBody'].forEach(id=>m[id]=getVal(id));return m}
+async function init(){if(!siteId){status('شناسه سایت در لینک وجود ندارد. از فهرست سایت‌ها وارد تنظیمات شو.');return}const {data,error}=await client.auth.getSession();user=data.session?.user;if(!user){status('برای ورود به تنظیمات، ابتدا در پنل AVENOR وارد حساب شو.');return}const r=await client.from('sites').select('*').eq('id',siteId).single();if(r.error){status(r.error.message);return}site=r.data;const {data:owner,error:ownerError}=await client.from('sites').select('id').eq('id',siteId).eq('owner_id',user.id).maybeSingle();if(ownerError||!owner){status('به تنظیمات این سایت دسترسی نداری.');return}const content=site.site_content||{};load(content.modules||{});$('siteLabel').textContent=site.name+' · '+site.slug;$('previewLink').href=CFG.worker+'/s/'+encodeURIComponent(site.slug)}
+$('saveSettings').onclick=async()=>{if(!site||!user)return status('سایت بارگذاری نشده یا وارد حساب نشده‌ای.');const content={...(site.site_content||{}),modules:collect()};status('در حال ذخیره تنظیمات…');const {error}=await client.from('sites').update({site_content:content,updated_at:new Date().toISOString()}).eq('id',site.id).eq('owner_id',user.id);if(error)return status('خطا: '+error.message);site.site_content=content;status('تنظیمات این سایت با موفقیت ذخیره شد.')};
+init();
+})();
