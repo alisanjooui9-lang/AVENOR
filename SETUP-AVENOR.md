@@ -9,6 +9,8 @@ AVENOR is being developed as a multi-tenant website builder plus a digital-servi
 - Online categories and products.
 - Product image uploads to a public Storage bucket with per-user upload-folder policies.
 - Draft/published status.
+- Public cart and checkout with server-side price calculation, stock validation, and stock reservation.
+- Owner order dashboard with line items and status updates.
 - Cloudflare Worker storefront renderer at `/s/:slug`.
 - PostgreSQL RLS policies for owner isolation and published public content.
 
@@ -24,8 +26,9 @@ AVENOR is being developed as a multi-tenant website builder plus a digital-servi
 
 ## Important
 - Never put a Supabase service_role or secret key in this repository or browser.
-- Public checkout and online payments are not enabled in this phase. The database includes order tables, but public order creation and payment processing need a separate trusted server-side flow and payment-provider configuration.
+- Public checkout is enabled for cash-on-delivery / store coordination. The Worker calls the `avenor_create_order` database function, which calculates totals on the server, validates stock, creates order items, and reduces inventory atomically.
+- Online card payments are not enabled. They require a supported payment provider, a merchant account, and server-side credentials; never put payment secrets in GitHub Pages or browser code.
 - GitHub Pages alone cannot provide authenticated server-side publishing. The Cloudflare Worker is the public renderer.
-- The Worker currently supports public published storefront reads only. Dashboard CRUD uses Supabase Auth + RLS directly.
+- The Worker serves published storefronts and handles public order submissions. Dashboard CRUD uses Supabase Auth + RLS directly.
 - Configure Supabase Auth email redirect URLs for your GitHub Pages URL and your Worker/custom domain if needed.
 - The Supabase project and Cloudflare Worker are not automatically provisioned by committing these files. Deployment requires selecting your Supabase organization/project and configuring the Worker variables.
