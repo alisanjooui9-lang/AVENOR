@@ -1,6 +1,7 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id), KEY='avenor_supabase_config_v1';let client=null,user=null,activeSite=null,authMode='login';
-const cfg=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch{return {}}};
+const DEFAULT_CFG={url:'https://auzwfqpsgmlawwjelgkp.supabase.co',key:'sb_publishable_eXraWnbreDG5WyIQ9vwiLA_HOl5ljdN',workerBase:''};
+const cfg=()=>{try{return {...DEFAULT_CFG,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{return {...DEFAULT_CFG}}};
 const msg=(id,t)=>{if($(id))$(id).textContent=t||''};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function connect(){const c=cfg();if($('workerBase'))$('workerBase').value=c.workerBase||'';if($('workerBaseConfig'))$('workerBaseConfig').value=c.workerBase||'';if(c.url&&c.key&&window.supabase?.createClient){client=window.supabase.createClient(c.url,c.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});$('configBox').classList.add('hidden');$('authBox').classList.remove('hidden');checkSession()}else{$('configBox').classList.remove('hidden');$('authBox').classList.add('hidden')}}
