@@ -390,3 +390,7 @@ begin
 end; $$;
 drop trigger if exists avenor_category_subscription_guard on public.categories;
 create trigger avenor_category_subscription_guard before insert or update on public.categories for each row execute procedure public.avenor_guard_category_mutation();
+
+-- The subscription guard also blocks site-content edits after the account trial/period expires.
+drop trigger if exists avenor_site_subscription_guard on public.sites;
+create trigger avenor_site_subscription_guard before insert or update on public.sites for each row execute procedure public.avenor_guard_site_mutation();
