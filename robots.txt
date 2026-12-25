@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://alisanjooui9-lang.github.io/AVENOR/sitemap.xml
