@@ -135,7 +135,7 @@ begin
   values (new.id, coalesce(new.raw_user_meta_data ->> 'display_name', ''));
   return new;
 end;
-$;
+$$;
 revoke all on function public.avenor_handle_new_user() from public, anon, authenticated;
 drop trigger if exists avenor_on_auth_user_created on auth.users;
 create trigger avenor_on_auth_user_created after insert on auth.users
