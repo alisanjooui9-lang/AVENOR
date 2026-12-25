@@ -1,0 +1,13 @@
+name = "avenor-publisher"
+main = "index.js"
+compatibility_date = "2026-12-25"
+
+[observability]
+enabled = true
+
+[observability.traces]
+enabled = true
+
+[vars]
+# Set SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY as Worker variables.
+# These are public client credentials; never use service_role or secret keys here.
