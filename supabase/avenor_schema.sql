@@ -159,3 +159,63 @@ with check (bucket_id = 'avenor-products' and (storage.foldername(name))[1] = (s
 drop policy if exists "users delete own product images" on storage.objects;
 create policy "users delete own product images" on storage.objects for delete to authenticated
 using (bucket_id = 'avenor-products' and (storage.foldername(name))[1] = (select auth.uid())::text);
+
+
+-- AVENOR checkout hardening: reject duplicate product lines and invalid quantities
+create or replace function public.avenor_create_order(
+  p_slug text,
+  p_customer_name text,
+  p_customer_email text default '',
+  p_customer_phone text default '',
+  p_note text default '',
+  p_items jsonb default '[]'::jsonb
+) returns jsonb
+language plpgsql security definer set search_path = public, pg_temp
+as $$
+declare
+  v_site_id uuid;
+  v_order_id uuid;
+  v_item jsonb;
+  v_product public.products%rowtype;
+  v_qty integer;
+  v_unit numeric(14,2);
+  v_total numeric(14,2) := 0;
+  v_count integer := 0;
+  v_seen uuid[] := array[]::uuid[];
+  v_product_id uuid;
+begin
+  if p_slug is null or p_slug !~ '^[a-z0-9][a-z0-9-]{2,39}$' then raise exception 'شناسه فروشگاه معتبر نیست.'; end if;
+  if length(trim(coalesce(p_customer_name,''))) < 2 or length(trim(coalesce(p_customer_name,''))) > 120 then raise exception 'نام مشتری باید بین ۲ تا ۱۲۰ نویسه باشد.'; end if;
+  if length(coalesce(p_customer_phone,'')) > 40 or length(coalesce(p_customer_email,'')) > 254 or length(coalesce(p_note,'')) > 1000 then raise exception 'اطلاعات سفارش بیش از حد طولانی است.'; end if;
+  if jsonb_typeof(p_items) <> 'array' or jsonb_array_length(p_items) < 1 or jsonb_array_length(p_items) > 30 then raise exception 'سبد خرید خالی یا بیش از حد بزرگ است.'; end if;
+  select id into v_site_id from public.sites where slug=p_slug and status='published' limit 1;
+  if v_site_id is null then raise exception 'فروشگاه منتشرشده پیدا نشد.'; end if;
+  for v_item in select value from jsonb_array_elements(p_items) loop
+    if coalesce(v_item->>'id','') !~* '^[0-9a-f-]{36}$' then raise exception 'شناسه محصول معتبر نیست.'; end if;
+    v_product_id := (v_item->>'id')::uuid;
+    if v_product_id = any(v_seen) then raise exception 'محصول تکراری در سبد خرید وجود دارد.'; end if;
+    v_seen := array_append(v_seen,v_product_id);
+    v_qty := coalesce((v_item->>'quantity')::integer,0);
+    if v_qty < 1 or v_qty > 99 then raise exception 'تعداد محصول باید بین ۱ تا ۹۹ باشد.'; end if;
+    select p.* into v_product from public.products p where p.id=v_product_id and p.site_id=v_site_id and p.is_active=true for update;
+    if not found then raise exception 'یکی از محصولات دیگر در دسترس نیست.'; end if;
+    if v_product.stock < v_qty then raise exception 'موجودی محصول «%» کافی نیست.',v_product.name; end if;
+    v_unit := round(v_product.price * (100-v_product.discount_percent)::numeric / 100,2);
+    v_total := v_total + v_unit*v_qty;
+    v_count := v_count+1;
+  end loop;
+  insert into public.orders(site_id,customer_name,customer_email,customer_phone,status,total,note)
+  values(v_site_id,trim(p_customer_name),trim(coalesce(p_customer_email,'')),trim(coalesce(p_customer_phone,'')),'new',v_total,trim(coalesce(p_note,'')))
+  returning id into v_order_id;
+  for v_item in select value from jsonb_array_elements(p_items) loop
+    v_qty := (v_item->>'quantity')::integer;
+    select p.* into v_product from public.products p where p.id=(v_item->>'id')::uuid and p.site_id=v_site_id and p.is_active=true;
+    v_unit := round(v_product.price * (100-v_product.discount_percent)::numeric / 100,2);
+    insert into public.order_items(order_id,product_id,product_name,quantity,unit_price) values(v_order_id,v_product.id,v_product.name,v_qty,v_unit);
+    update public.products set stock=stock-v_qty,updated_at=now() where id=v_product.id;
+  end loop;
+  return jsonb_build_object('success',true,'order_id',v_order_id,'total',v_total,'items',v_count);
+end;
+$$;
+revoke all on function public.avenor_create_order(text,text,text,text,text,jsonb) from public,anon,authenticated;
+grant execute on function public.avenor_create_order(text,text,text,text,text,jsonb) to anon,authenticated;
