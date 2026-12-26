@@ -43,7 +43,7 @@ document.getElementById('checkoutForm').onsubmit=async e=>{e.preventDefault();if
 export default {async fetch(request,env){
  const url=new URL(request.url);
  if(request.method==='OPTIONS')return new Response(null,{headers:cors});
- if(url.pathname==='/health')return json({name:'AVENOR Publisher',status:'online',version:'3.0.0',features:['account-subscriptions','seven-day-trial','plan-lock','storefront','cart','checkout','stock-validation','order-management']});
+ if(url.pathname==='/health')return json({name:'AVENOR Publisher',status:'online',version:'3.1.0',features:['account-subscriptions','seven-day-trial','plan-lock','storefront','cart','checkout','stock-validation','order-management','dynamic-sitemap','robots-txt','seo-metadata']});
  if(url.pathname==='/api/orders'&&request.method==='POST'){
   try{const body=await request.json();if(JSON.stringify(body).length>25000)return json({success:false,error:'درخواست بیش از حد بزرگ است.'},413);
    const c=config(env);const payload={p_slug:body.slug,p_customer_name:body.customer_name,p_customer_email:body.customer_email||'',p_customer_phone:body.customer_phone||'',p_note:body.note||'',p_items:body.items||[]};
