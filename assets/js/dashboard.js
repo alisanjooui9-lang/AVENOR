@@ -54,7 +54,7 @@ function renderVisualSections(){
  host.querySelectorAll('[data-sec-up],[data-sec-down]').forEach(b=>b.onclick=()=>{const a=[...(activeSite.site_content?.sections||[])],i=Number(b.dataset.secUp??b.dataset.secDown),j=b.hasAttribute('data-sec-up')?i-1:i+1;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];activeSite.site_content={...(activeSite.site_content||{}),sections:a};renderVisualSections()});
  let dragged=null;
  host.querySelectorAll('[data-section-card]').forEach(card=>{
-  card.addEventListener('pointerdown',e=>{if(e.target.closest('input,textarea,button'))return;dragged=Number(card.dataset.sectionCard);});
+  card.addEventListener('pointerdown',e=>{if(e.target.closest('input,textarea,button'))return;dragged=Number(card.dataset.sectionCard);try{card.setPointerCapture(e.pointerId)}catch(_){}});
   card.addEventListener('pointerup',e=>{if(dragged===null)return;const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-section-card]');if(target){const to=Number(target.dataset.sectionCard),from=dragged;if(from!==to){const a=[...(activeSite.site_content?.sections||[])],m=a.splice(from,1)[0];a.splice(to,0,m);activeSite.site_content={...(activeSite.site_content||{}),sections:a};renderVisualSections()}}dragged=null;});
   card.addEventListener('pointercancel',()=>{dragged=null});
  });
@@ -73,7 +73,7 @@ function renderVisualPreviewOnly(items){
   if(s.type==='features')return '<section><h2>'+t+'</h2><ul>'+String(s.body||'').split('\n').filter(Boolean).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></section>';
   if(s.type==='faq')return '<section><h2>'+t+'</h2>'+String(s.body||'').split('\n').map(line=>line.split('|')).filter(x=>x.length>1&&x[0].trim()).map(x=>'<details><summary>'+esc(x[0].trim())+'</summary><p>'+esc(x.slice(1).join('|').trim())+'</p></details>').join('')+'</section>';
   if(s.type==='cta')return '<section class="cta"><h2>'+t+'</h2><p>'+body+'</p>'+(safeUrl(s.url)?'<a href="'+safeUrl(s.url)+'" target="_blank" rel="noopener">مشاهده و ادامه</a>':'<span>برای نمایش دکمه، لینک معتبر وارد کن.</span>')+'</section>';
-  if(s.type==='contact')return '<section><h2>'+t+'</h2><p>'+body+'</p></section>';
+  if(s.type==='contact'){const rows=String(s.body||'').split('\n').map(line=>{const m=line.match(/^([^:]{1,30}):\s*(.+)$/);if(!m)return '<p>'+esc(line)+'</p>';const label=esc(m[1].trim()),value=m[2].trim();if(/^email$/i.test(m[1])&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))return '<p>'+label+': <a href="mailto:'+esc(value)+'">'+esc(value)+'</a></p>';if(/^phone$/i.test(m[1])&&/^[+0-9 ()-]{5,30}$/.test(value))return '<p>'+label+': <a href="tel:'+esc(value)+'">'+esc(value)+'</a></p>';if(/^https:\/\//i.test(value))return '<p>'+label+': <a href="'+esc(value)+'" target="_blank" rel="noopener">'+esc(value)+'</a></p>';return '<p>'+label+': '+esc(value)+'</p>'}).join('');return '<section><h2>'+t+'</h2>'+rows+'</section>'}
   if(s.type==='heading')return '<section><h2>'+t+'</h2><p>'+body+'</p></section>';
   return '<section><h2>'+t+'</h2><p>'+body+'</p></section>';
  }).join('');
