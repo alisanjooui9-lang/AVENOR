@@ -34,6 +34,7 @@ function renderVisualSections(){
 }
 function setVisualPreviewMode(mode){const f=$('visualPreviewFrame');if(!f)return;f.style.width=mode==='mobile'?'390px':'100%';document.querySelectorAll('[data-preview-mode]').forEach(b=>b.classList.toggle('active',b.dataset.previewMode===mode))}
 document.querySelectorAll('[data-preview-mode]').forEach(b=>b.addEventListener('click',()=>setVisualPreviewMode(b.dataset.previewMode)));
+['designTitle','designSubtitle','designAbout','designAccent','designBackground'].forEach(id=>$(id)?.addEventListener('input',()=>renderVisualPreviewOnly(activeSite?.site_content?.sections||[])));
 function renderVisualPreviewOnly(items){
  const f=$('visualPreviewFrame'),p=$('visualPreview');if(!f)return;
  const title=esc($('designTitle')?.value||activeSite?.name||'وب‌سایت شما'),subtitle=esc($('designSubtitle')?.value||''),about=esc($('designAbout')?.value||''),accent=$('designAccent')?.value||'#c5a66b',bg=$('designBackground')?.value||'#f4f1e9';
