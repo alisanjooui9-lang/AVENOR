@@ -66,6 +66,10 @@ begin
     raise exception 'ساختار بخش‌های سایت معتبر نیست.';
   end if;
 
+  if jsonb_array_length(coalesce(new.site_content->'sections', '[]'::jsonb)) > 30 then
+    raise exception 'حداکثر ۳۰ بخش در هر صفحه مجاز است.';
+  end if;
+
   for v_section in select value from jsonb_array_elements(coalesce(new.site_content->'sections', '[]'::jsonb)) loop
     v_animation := coalesce(v_section->>'animation', 'none');
     if not (v_animation = any(v_allowed)) then raise exception 'افکت انتخاب‌شده در پلن فعلی در دسترس نیست.'; end if;
