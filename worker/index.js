@@ -16,17 +16,17 @@ function page(site,cats,products,motionLimits={}){
  const blogHtml=m.blogEnabled?section('وبلاگ و مطالب','<p>'+esc(m.blogIntro||'مطالب و آموزش‌های ما به‌زودی منتشر می‌شوند.')+'</p>'):'';
  const contactHtml=m.contactEnabled?section('ارتباط با ما','<p>'+esc(m.contactText||'برای ارتباط با ما از راه‌های زیر استفاده کنید.')+'</p>'+(m.contactEmail?'<p>ایمیل: <a href="mailto:'+esc(m.contactEmail)+'">'+esc(m.contactEmail)+'</a></p>':'')+(m.contactPhone?'<p>تلفن: <a href="tel:'+esc(m.contactPhone)+'">'+esc(m.contactPhone)+'</a></p>':'')):'';
  const customHtml=m.customEnabled?section(m.customTitle||'بخش ویژه','<p style="white-space:pre-wrap">'+esc(m.customBody||'')+'</p>'):'';
- let motionCount=0;const allowedMotions=Array.isArray(motionLimits.allowed)?motionLimits.allowed:['none'];const maxMotionSections=Math.max(0,Number(motionLimits.max_sections)||0);const visualSections=(Array.isArray(content.sections)?content.sections:[]).slice(0,30).map(s=>{
+ let motionCount=0;const allowedMotions=Array.isArray(motionLimits.allowed)?motionLimits.allowed:['none'];const maxMotionSections=Math.max(0,Number(motionLimits.max_sections)||0);const visualSections=(Array.isArray(content.sections)?content.sections:[]).filter(s=>s.visible!==false).slice(0,30).map(s=>{
   const allowed=['heading','text','image','features','cta','faq','contact','gallery'];
   const type=allowed.includes(s.type)?s.type:'text';
-  const title=esc(String(s.title||'').slice(0,120)),body=String(s.body||'').slice(0,2500),lines=body.split(String.fromCharCode(10));
+  const title=esc(String(s.title||'').slice(0,120)),body=String(s.body||'').slice(0,2500),lines=body.split(String.fromCharCode(10)),align=['right','center','left'].includes(s.alignment)?s.alignment:'right';
   const safeImage=u=>/^https:\/\//i.test(String(u||''))?esc(u):'';
   let inner='';
   if(type==='image'){const src=safeImage(s.image);inner=src?'<img src="'+src+'" alt="'+title+'" loading="lazy" style="width:100%;max-height:520px;object-fit:cover;border-radius:12px">':'<p>تصویر معتبر ثبت نشده است.</p>'}
   else if(type==='gallery'){const imgs=(Array.isArray(s.images)?s.images:[]).slice(0,24).map(safeImage).filter(Boolean);inner='<div class="visual-gallery">'+imgs.map(u=>'<img src="'+u+'" alt="'+title+'" loading="lazy">').join('')+'</div><p>'+esc(body)+'</p>'}
   else if(type==='features'){inner='<ul style="line-height:2.2">'+lines.filter(Boolean).slice(0,30).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'}
   else if(type==='faq'){inner=lines.map(line=>line.split('|')).filter(x=>x.length>1&&x[0].trim()).slice(0,30).map(x=>'<details style="padding:12px;border-bottom:1px solid #9995"><summary>'+esc(x[0].trim())+'</summary><p>'+esc(x.slice(1).join('|').trim())+'</p></details>').join('')}
-  else if(type==='cta'){const href=/^https:\/\//i.test(String(s.url||''))?esc(s.url):'';inner='<p style="white-space:pre-wrap;line-height:2">'+esc(body)+'</p>'+(href?'<a class="visual-cta" href="'+href+'" target="_blank" rel="noopener">مشاهده و ادامه</a>':'')}
+  else if(type==='cta'){const href=/^https:\/\//i.test(String(s.url||''))?esc(s.url):'';inner='<p style="white-space:pre-wrap;line-height:2">'+esc(body)+'</p>'+(href?'<a class="visual-cta" href="'+href+'" target="_blank" rel="noopener">'+esc(String(s.buttonText||'مشاهده و ادامه').slice(0,60))+'</a>':'')}
   else if(type==='contact'){
    inner=lines.map(line=>{
     const cut=line.indexOf(':');if(cut<1)return '<p>'+esc(line)+'</p>';
@@ -37,7 +37,7 @@ function page(site,cats,products,motionLimits={}){
     return '<p>'+label+': '+esc(value)+'</p>';
    }).join('');
   }else inner='<p style="white-space:pre-wrap;line-height:2">'+esc(body)+'</p>';
-  let motion=allowedMotions.includes(s.animation)?s.animation:'none';if(motion!=='none'){if(motionCount>=maxMotionSections)motion='none';else motionCount++}const delay=Math.max(0,Math.min(Number(s.animationDelay)||0,Math.max(0,Number(motionLimits.max_delay)||0)));return '<section class="wrap visual-section motion-item" data-motion="'+motion+'" style="--motion-delay:'+delay+'ms"><h2>'+title+'</h2>'+inner+'</section>';
+  let motion=allowedMotions.includes(s.animation)?s.animation:'none';if(motion!=='none'){if(motionCount>=maxMotionSections)motion='none';else motionCount++}const delay=Math.max(0,Math.min(Number(s.animationDelay)||0,Math.max(0,Number(motionLimits.max_delay)||0)));return '<section class="wrap visual-section motion-item" data-motion="'+motion+'" style="--motion-delay:'+delay+'ms;text-align:'+align+'"><h2>'+title+'</h2>'+inner+'</section>';
  }).join('');
  const aboutHtml=m.aboutEnabled===false?'':(about?section('درباره ما','<p>'+esc(about)+'</p>'):'');
  return `<!doctype html><html lang="fa" dir="rtl" data-theme="${esc(theme)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="${esc(site.tagline)}"><meta name="robots" content="index,follow,max-image-preview:large"><link rel="canonical" href="https://avenor-publisher.alisanjooui9.workers.dev/s/${encodeURIComponent(site.slug)}"><meta property="og:type" content="website"><meta property="og:locale" content="fa_IR"><meta property="og:title" content="${esc(site.name)}"><meta property="og:description" content="${esc(site.tagline)}"><meta property="og:url" content="https://avenor-publisher.alisanjooui9.workers.dev/s/${encodeURIComponent(site.slug)}"><meta name="twitter:card" content="summary"><script type="application/ld+json">${JSON.stringify({"@context":"https://schema.org","@type":"WebSite",name:site.name,description:site.tagline,url:"https://avenor-publisher.alisanjooui9.workers.dev/s/"+encodeURIComponent(site.slug)}).replace(/</g,"\\u003c")}</script><title>${esc(site.name)}</title><style>
